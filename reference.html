@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>始皇帝踏雪 · 秦始皇骑北极熊</title>
+<style>
+  :root{
+    --gold:#d9b46a;
+    --gold-dim:#8d7440;
+    --ink:#05080e;
+    --paper:#e9eef6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{
+    width:100%;height:100%;overflow:hidden;background:#04070d;color:var(--paper);
+    font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+    -webkit-font-smoothing:antialiased;
+    user-select:none;
+  }
+  #scene{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;}
+
+  /* ---------------- 开场 ---------------- */
+  #intro{
+    position:fixed;inset:0;z-index:40;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 42%,rgba(16,26,44,.82) 0%,rgba(3,5,10,.96) 62%,#02040a 100%);
+    transition:opacity 1.15s ease, visibility 1.15s;
+  }
+  #intro.gone{opacity:0;visibility:hidden;pointer-events:none;}
+  .intro-inner{text-align:center;padding:0 28px;animation:rise 1.6s ease both;}
+  @keyframes rise{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+  .seal{
+    width:58px;height:58px;margin:0 auto 26px;
+    display:flex;align-items:center;justify-content:center;
+    border:1.5px solid #b8323c;color:#d8494f;border-radius:4px;
+    font-size:32px;letter-spacing:0;line-height:1;
+    box-shadow:0 0 24px rgba(190,50,60,.35), inset 0 0 14px rgba(190,50,60,.18);
+    font-family:"STKaiti","KaiTi","Songti SC",serif;
+  }
+  .intro-inner h1{
+    font-size:clamp(30px,5.2vw,56px);font-weight:400;letter-spacing:.42em;
+    text-indent:.42em;color:#f2e6cc;
+    text-shadow:0 0 32px rgba(217,180,106,.35),0 2px 18px rgba(0,0,0,.9);
+  }
+  .intro-inner .sub{
+    margin-top:16px;font-size:13px;letter-spacing:.34em;color:#8fa2bd;text-indent:.34em;
+  }
+  .intro-inner .desc{
+    margin-top:26px;font-size:14px;line-height:2;color:#9aa9bd;letter-spacing:.12em;
+  }
+  #enterBtn{
+    margin-top:38px;padding:13px 46px;
+    background:linear-gradient(180deg,rgba(217,180,106,.16),rgba(217,180,106,.04));
+    border:1px solid rgba(217,180,106,.5);color:#ecd9b0;
+    font-family:inherit;font-size:15px;letter-spacing:.5em;text-indent:.5em;
+    cursor:pointer;border-radius:2px;
+    transition:.35s;backdrop-filter:blur(3px);
+  }
+  #enterBtn:hover{
+    background:linear-gradient(180deg,rgba(217,180,106,.34),rgba(217,180,106,.12));
+    border-color:rgba(217,180,106,.95);color:#fff8e6;
+    box-shadow:0 0 34px rgba(217,180,106,.35);
+  }
+  .tiny{margin-top:22px;font-size:11px;letter-spacing:.2em;color:#5d6a7d;}
+
+  /* ---------------- HUD ---------------- */
+  #hud{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;transition:opacity 1.2s ease .4s;}
+  #hud.on{opacity:1;}
+
+  #title{position:absolute;top:30px;left:36px;}
+  #title h2{
+    font-size:19px;font-weight:400;letter-spacing:.36em;color:#f0e4c9;
+    text-shadow:0 2px 16px rgba(0,0,0,.9);
+  }
+  #title span{
+    display:block;margin-top:9px;font-size:9.5px;letter-spacing:.3em;color:#7f8fa6;
+    font-family:ui-monospace,Consolas,monospace;
+  }
+  #title .rule{
+    margin-top:14px;width:64px;height:1px;
+    background:linear-gradient(90deg,rgba(217,180,106,.85),rgba(217,180,106,0));
+  }
+
+  #keys{
+    position:absolute;left:36px;bottom:34px;font-size:11.5px;line-height:2.15;
+    letter-spacing:.1em;color:#93a3b8;
+  }
+  #keys div{display:flex;gap:10px;align-items:baseline;}
+  #keys b{
+    display:inline-block;min-width:74px;color:#dfcfa8;font-weight:400;
+    font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.06em;
+  }
+
+  #btns{position:absolute;right:36px;bottom:34px;display:flex;flex-direction:column;gap:9px;align-items:flex-end;pointer-events:auto;}
+  #btns button{
+    pointer-events:auto;min-width:132px;padding:9px 16px;
+    background:rgba(10,16,26,.55);border:1px solid rgba(217,180,106,.28);
+    color:#cbbd99;font-family:inherit;font-size:11.5px;letter-spacing:.2em;
+    border-radius:2px;cursor:pointer;transition:.25s;backdrop-filter:blur(8px);
+  }
+  #btns button:hover{border-color:rgba(217,180,106,.8);color:#f6ecd6;background:rgba(24,32,46,.8);}
+  #btns button.active{border-color:rgba(217,180,106,.7);color:#f6ecd6;}
+
+  #tag{
+    position:absolute;right:38px;top:32px;text-align:right;
+    font-size:10px;letter-spacing:.28em;color:#67788f;line-height:2.1;
+  }
+  #tag em{font-style:normal;color:#a9b8cb;}
+
+  #toast{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);
+    padding:14px 34px;border:1px solid rgba(217,180,106,.4);
+    background:rgba(6,10,18,.72);backdrop-filter:blur(10px);
+    font-size:13px;letter-spacing:.36em;color:#eeddb4;text-indent:.36em;
+    opacity:0;transition:.4s ease;pointer-events:none;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+
+  @media (max-width:760px){
+    #title{top:18px;left:18px;}
+    #title h2{font-size:14px;letter-spacing:.24em;}
+    #keys{display:none;}
+    #btns{right:14px;bottom:16px;gap:6px;}
+    #btns button{min-width:104px;padding:7px 10px;font-size:10px;letter-spacing:.12em;}
+    #tag{display:none;}
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="intro">
+  <div class="intro-inner">
+    <div class="seal">秦</div>
+    <h1>始皇帝踏雪</h1>
+    <div class="sub">QIN SHI HUANG · RIDING A POLAR BEAR</div>
+    <div class="desc">北冥有熊，其白如雪。<br/>六合既一，帝乘之而行。</div>
+    <button id="enterBtn">踏 雪 而 行</button>
+    <div id="loadErr" style="display:none;margin-top:18px;font-size:12px;line-height:1.9;color:#e0a0a0;letter-spacing:.1em;">无法载入 Three.js（需要联网）。<br/>请检查网络后刷新本页。</div>
+    <div class="tiny">建议开启声音 · Three.js 由 CDN 载入，请保持联网</div>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="title">
+    <h2>始皇帝踏雪图</h2>
+    <span>PROCEDURAL · NO MODEL · NO TEXTURE</span>
+    <div class="rule"></div>
+  </div>
+  <div id="tag">
+    <em>W/S</em> 行进 · <em>A/D</em> 转向<br/>
+    <em>SHIFT</em> 疾驰 · <em>SPACE</em> 熊吼<br/>
+    <em>拖拽/滚轮</em> 视角 · <em>C</em> 镜头
+  </div>
+  <div id="keys">
+    <div><b>W / S</b><span>前进 · 后退</span></div>
+    <div><b>A / D</b><span>转向</span></div>
+    <div><b>SHIFT</b><span>疾驰</span></div>
+    <div><b>SPACE</b><span>熊吼</span></div>
+    <div><b>DRAG</b><span>环绕视角</span></div>
+    <div><b>WHEEL</b><span>推拉镜头</span></div>
+    <div><b>C</b><span>切换镜头模式</span></div>
+    <div><b>M</b><span>音乐开关</span></div>
+  </div>
+  <div id="btns">
+    <button id="btnCam" data-act="cam">镜头 · 跟随</button>
+    <button id="btnMusic" data-act="music">音乐 · 开</button>
+    <button id="btnRoar" data-act="roar">熊 吼</button>
+  </div>
+  <div id="toast"></div>
+</div>
+
+<script type="module">
+/* ---------------------------------------------------------------
+   Three.js 载入（多个 CDN 兜底，全部失败时给出提示）
+   --------------------------------------------------------------- */
+const THREE_CDNS = [
+  'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js',
+  'https://unpkg.com/three@0.161.0/build/three.module.js',
+  'https://esm.sh/three@0.161.0',
+  'https://cdn.skypack.dev/three@0.161.0'
+];
+let THREE = null;
+for (const url of THREE_CDNS) {
+  try {
+    const mod = await import(url);
+    if (mod && mod.WebGLRenderer) { THREE = mod; break; }
+  } catch (err) {
+    THREE = null;
+  }
+}
+if (!THREE || !THREE.WebGLRenderer) {
+  const box = document.getElementById('loadErr');
+  if (box) box.style.display = 'block';
+  throw new Error('Three.js load failed');
+}
+
+/* =========================================================================
+   0. 工具
+   ========================================================================= */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+const damp = (a, b, lambda, dt) => lerp(a, b, 1 - Math.exp(-lambda * dt));
+
+let _seed = 20240613;
+function rnd() { _seed = (_seed * 1103515245 + 12345) & 0x7fffffff; return _seed / 0x7fffffff; }
+function rr(a, b) { return a + (b - a) * rnd(); }
+
+function hash2(x, y) {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+  return s - Math.floor(s);
+}
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y);
+  const xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return lerp(lerp(a, b, u), lerp(c, d, u), v);
+}
+function fbm(x, y) {
+  let s = 0, amp = 0.5, f = 1;
+  for (let i = 0; i < 4; i++) { s += amp * vnoise(x * f, y * f); f *= 2.03; amp *= 0.5; }
+  return s;
+}
+
+/* 地形高度（雪原起伏）—— 场景与角色共用，保证脚踩实地 */
+function terrainHeight(x, z) {
+  const r = Math.sqrt(x * x + z * z);
+  const flat = smoothstep(4.0, 26.0, r);
+  const dune = (fbm(x * 0.038 + 11.2, z * 0.038 - 4.7) - 0.5) * 3.6;
+  const ridge = Math.pow(Math.abs(fbm(x * 0.0125 - 3.1, z * 0.0125 + 7.9) - 0.5) * 2, 2.2) * 7.0;
+  return (dune * 0.75 + ridge * 0.4) * flat;
+}
+
+/* =========================================================================
+   1. 渲染器 / 场景 / 相机
+   ========================================================================= */
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.02;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x9fb5d2, 0.0105);
+
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 2000);
+camera.position.set(0, 4, -10);
+
+/* =========================================================================
+   2. 天空 / 星
+   ========================================================================= */
+const SUN_DIR = new THREE.Vector3(0.62, 0.34, -0.7).normalize();
+
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  depthWrite: false,
+  fog: false,
+  uniforms: {
+    uTop: { value: new THREE.Color(0x081226) },
+    uMid: { value: new THREE.Color(0x2d4c78) },
+    uBot: { value: new THREE.Color(0xbfd0e2) },
+    uSun: { value: SUN_DIR.clone() },
+    uTime: { value: 0 }
+  },
+  vertexShader: `
+    varying vec3 vDir;
+    void main(){
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vDir = normalize(wp.xyz - cameraPosition);
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 uTop, uMid, uBot, uSun;
+    uniform float uTime;
+    varying vec3 vDir;
+    void main(){
+      vec3 d = normalize(vDir);
+      float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
+      vec3 col = mix(uBot, uMid, smoothstep(0.44, 0.60, h));
+      col = mix(col, uTop, smoothstep(0.56, 0.98, h));
+      float sd = max(dot(d, normalize(uSun)), 0.0);
+      col += vec3(1.0, 0.82, 0.55) * pow(sd, 320.0) * 1.6;
+      col += vec3(0.95, 0.66, 0.38) * pow(sd, 6.0) * 0.30;
+      col += vec3(0.55, 0.70, 1.0) * pow(sd, 2.0) * 0.06;
+      float band = sin(d.y * 22.0 + uTime * 0.25) * 0.5 + 0.5;
+      col += vec3(0.10, 0.24, 0.40) * band * smoothstep(0.55, 0.95, h) * 0.22;
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `
+});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), skyMat);
+sky.frustumCulled = false;
+scene.add(sky);
+
+/* 星空 */
+(function buildStars() {
+  const N = 900;
+  const pos = new Float32Array(N * 3);
+  const size = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const a = rnd() * TAU;
+    const y = Math.pow(rnd(), 0.55);
+    const r = 700 * Math.sqrt(1 - y * y * 0.985);
+    pos[i * 3] = Math.cos(a) * r;
+    pos[i * 3 + 1] = y * 700 + 30;
+    pos[i * 3 + 2] = Math.sin(a) * r;
+    size[i] = rr(0.8, 2.4);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `
+      attribute float aSize;
+      uniform float uTime;
+      varying float vA;
+      void main(){
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = aSize * 1.6;
+        vA = 0.35 + 0.35 * sin(uTime * 1.7 + position.x * 0.13 + position.z * 0.07);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      varying float vA;
+      void main(){
+        vec2 c = gl_PointCoord - vec2(0.5);
+        float d = length(c);
+        if (d > 0.5) discard;
+        gl_FragColor = vec4(vec3(0.86, 0.92, 1.0), smoothstep(0.5, 0.0, d) * vA);
+      }
+    `
+  });
+  const stars = new THREE.Points(g, m);
+  stars.frustumCulled = false;
+  scene.add(stars);
+  window.__stars = m;
+})();
+
+/* =========================================================================
+   3. 灯光
+   ========================================================================= */
+const hemi = new THREE.HemisphereLight(0xbdd6f2, 0x5c6f88, 0.95);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xffe2b8, 2.55);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 220;
+sun.shadow.camera.left = -24;
+sun.shadow.camera.right = 24;
+sun.shadow.camera.top = 24;
+sun.shadow.camera.bottom = -24;
+sun.shadow.bias = -0.0006;
+sun.shadow.normalBias = 0.03;
+sun.shadow.camera.updateProjectionMatrix();
+scene.add(sun);
+scene.add(sun.target);
+
+const fill = new THREE.DirectionalLight(0x9cc2ff, 0.6);
+fill.position.set(-6, 8, 14);
+scene.add(fill);
+
+const rim = new THREE.DirectionalLight(0xffd9a8, 0.7);
+rim.position.set(-14, 6, -16);
+scene.add(rim);
+
+/* =========================================================================
+   4. 材质库
+   ========================================================================= */
+const M = {
+  fur:       new THREE.MeshStandardMaterial({ color: 0xf3f7fb, roughness: 0.86, metalness: 0.0, envMapIntensity: 0.35 }),
+  furShade:  new THREE.MeshStandardMaterial({ color: 0xdae5f0, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.3 }),
+  nose:      new THREE.MeshStandardMaterial({ color: 0x22242b, roughness: 0.32, metalness: 0.15 }),
+  eye:       new THREE.MeshStandardMaterial({ color: 0x101218, roughness: 0.15, metalness: 0.0 }),
+  eyeShine:  new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  claw:      new THREE.MeshStandardMaterial({ color: 0x3c3f48, roughness: 0.4, metalness: 0.2 }),
+
+  snow:      new THREE.MeshStandardMaterial({ color: 0xf2f7ff, roughness: 0.95, metalness: 0.0, flatShading: false }),
+  pine:      new THREE.MeshStandardMaterial({ color: 0x1d3a3c, roughness: 0.92, metalness: 0.0, flatShading: true }),
+  pineSnow:  new THREE.MeshStandardMaterial({ color: 0xeaf3ff, roughness: 0.9, metalness: 0.0, flatShading: true }),
+  trunk:     new THREE.MeshStandardMaterial({ color: 0x35291f, roughness: 0.95, metalness: 0.0 }),
+  mountain:  new THREE.MeshStandardMaterial({ color: 0x8ea9c6, roughness: 0.95, metalness: 0.0, flatShading: true }),
+  rock:      new THREE.MeshStandardMaterial({ color: 0xa9c2d8, roughness: 0.7, metalness: 0.0, flatShading: true }),
+
+  skin:      new THREE.MeshStandardMaterial({ color: 0xd9a87c, roughness: 0.62, metalness: 0.0 }),
+  robe:      new THREE.MeshStandardMaterial({ color: 0x101219, roughness: 0.52, metalness: 0.12, envMapIntensity: 0.6 }),
+  robeRed:   new THREE.MeshStandardMaterial({ color: 0x6e1622, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide }),
+  gold:      new THREE.MeshStandardMaterial({ color: 0xd6ad63, roughness: 0.28, metalness: 0.85, envMapIntensity: 1.2 }),
+  bronze:    new THREE.MeshStandardMaterial({ color: 0x6d5a3c, roughness: 0.42, metalness: 0.7, side: THREE.DoubleSide, envMapIntensity: 1.0 }),
+  jade:      new THREE.MeshStandardMaterial({ color: 0x7fd8bc, roughness: 0.2, metalness: 0.0, envMapIntensity: 0.9 }),
+  hair:      new THREE.MeshStandardMaterial({ color: 0x1b1b20, roughness: 0.72, metalness: 0.0 }),
+  cape:      new THREE.MeshStandardMaterial({ color: 0x7d1a26, roughness: 0.72, metalness: 0.05, side: THREE.DoubleSide }),
+  leather:   new THREE.MeshStandardMaterial({ color: 0x2b1c14, roughness: 0.8, metalness: 0.05 }),
+  iron:      new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.35, metalness: 0.8 })
+};
+
+/* =========================================================================
+   5. 地形
+   ========================================================================= */
+const GROUND_SIZE = 300, GROUND_SEG = 150;
+(function buildGround() {
+  const geo = new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE, GROUND_SEG, GROUND_SEG);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const cA = new THREE.Color(0xf6faff);
+  const cB = new THREE.Color(0x8fb0d4);
+  const tmp = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const h = terrainHeight(x, z);
+    pos.setY(i, h);
+    const n = fbm(x * 0.11 + 5.5, z * 0.11 - 3.2);
+    const t = clamp((h + 1.6) / 5.5, 0, 1) * 0.55 + n * 0.22;
+    tmp.copy(cA).lerp(cB, clamp(t, 0, 0.8));
+    colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.4 });
+  const ground = new THREE.Mesh(geo, mat);
+  ground.receiveShadow = true;
+  scene.add(ground);
+})();
+
+/* =========================================================================
+   6. 松树 / 山 / 冰岩
+   ========================================================================= */
+function createPine() {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 1.1, 6), M.trunk);
+  trunk.position.y = 0.55;
+  g.add(trunk);
+  for (let i = 0; i < 3; i++) {
+    const r = 0.9 - i * 0.21;
+    const h = 1.25 - i * 0.14;
+    const y = 0.8 + i * 0.66;
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), M.pine);
+    cone.position.y = y;
+    g.add(cone);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.9, h * 0.42, 9), M.pineSnow);
+    cap.position.y = y + h * 0.33;
+    g.add(cap);
+  }
+  return g;
+}
+
+(function buildForest() {
+  for (let i = 0; i < 96; i++) {
+    const a = rnd() * TAU;
+    const d = rr(16, 118);
+    const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    const p = createPine();
+    const s = rr(0.75, 1.7);
+    p.scale.setScalar(s);
+    p.position.set(x, terrainHeight(x, z) - 0.1, z);
+    p.rotation.y = rnd() * TAU;
+    p.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    scene.add(p);
+  }
+})();
+
+(function buildMountains() {
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * TAU + rr(-0.12, 0.12);
+    const d = rr(150, 240);
+    const r = rr(28, 58);
+    const h = rr(30, 72);
+    const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7, 1), M.mountain);
+    m.position.set(Math.cos(a) * d, h * 0.5 - 10, Math.sin(a) * d);
+    m.rotation.y = rnd() * TAU;
+    scene.add(m);
+  }
+})();
+
+(function buildRocks() {
+  for (let i = 0; i < 34; i++) {
+    const a = rnd() * TAU;
+    const d = rr(9, 80);
+    const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    const s = rr(0.35, 1.15);
+    const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), M.rock);
+    rock.position.set(x, terrainHeight(x, z) + s * 0.25, z);
+    rock.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
+    rock.scale.set(1, rr(0.5, 0.9), 1);
+    rock.castShadow = true;
+    rock.receiveShadow = true;
+    scene.add(rock);
+  }
+})();
+
+/* =========================================================================
+   7. 飘雪
+   ========================================================================= */
+const SNOW_COUNT = 4200;
+const snowGeo = new THREE.BufferGeometry();
+const snowPos = new Float32Array(SNOW_COUNT * 3);
+const snowVel = new Float32Array(SNOW_COUNT * 3);
+const snowSize = new Float32Array(SNOW_COUNT);
+const snowPhase = new Float32Array(SNOW_COUNT);
+const SNOW_BOX = 70, SNOW_H = 34;
+for (let i = 0; i < SNOW_COUNT; i++) {
+  snowPos[i * 3] = rr(-SNOW_BOX / 2, SNOW_BOX / 2);
+  snowPos[i * 3 + 1] = rr(-4, SNOW_H);
+  snowPos[i * 3 + 2] = rr(-SNOW_BOX / 2, SNOW_BOX / 2);
+  snowVel[i * 3] = rr(-0.5, 0.2);
+  snowVel[i * 3 + 1] = -rr(0.5, 1.7);
+  snowVel[i * 3 + 2] = rr(-0.3, 0.3);
+  snowSize[i] = rr(0.6, 2.6);
+  snowPhase[i] = rnd() * TAU;
+}
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+snowGeo.setAttribute('aSize', new THREE.BufferAttribute(snowSize, 1));
+const snowMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.NormalBlending,
+  uniforms: { uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) } },
+  vertexShader: `
+    attribute float aSize;
+    uniform float uPixelRatio;
+    varying float vA;
+    void main(){
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = aSize * uPixelRatio * (110.0 / max(1.0, -mv.z));
+      vA = clamp(1.0 - (-mv.z) / 90.0, 0.0, 1.0);
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: `
+    varying float vA;
+    void main(){
+      vec2 c = gl_PointCoord - vec2(0.5);
+      float d = length(c);
+      if (d > 0.5) discard;
+      float a = smoothstep(0.5, 0.02, d) * vA * 0.85;
+      gl_FragColor = vec4(vec3(0.94, 0.97, 1.0), a);
+    }
+  `
+});
+const snowPoints = new THREE.Points(snowGeo, snowMat);
+snowPoints.frustumCulled = false;
+scene.add(snowPoints);
+
+/* =========================================================================
+   8. 粒子（踏雪飞屑）
+   ========================================================================= */
+const SPRAY_MAX = 420;
+const sprayPos = new Float32Array(SPRAY_MAX * 3);
+const sprayVel = new Float32Array(SPRAY_MAX * 3);
+const sprayLife = new Float32Array(SPRAY_MAX);
+const sprayMax = new Float32Array(SPRAY_MAX);
+const spraySize = new Float32Array(SPRAY_MAX);
+const sprayAlpha = new Float32Array(SPRAY_MAX);
+let sprayCursor = 0;
+
+const sprayGeo = new THREE.BufferGeometry();
+sprayGeo.setAttribute('position', new THREE.BufferAttribute(sprayPos, 3));
+sprayGeo.setAttribute('aSize', new THREE.BufferAttribute(spraySize, 1));
+sprayGeo.setAttribute('aAlpha', new THREE.BufferAttribute(sprayAlpha, 1));
+const sprayMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) } },
+  vertexShader: `
+    attribute float aSize;
+    attribute float aAlpha;
+    uniform float uPixelRatio;
+    varying float vA;
+    void main(){
+      vA = aAlpha;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = aSize * uPixelRatio * (120.0 / max(1.0, -mv.z));
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: `
+    varying float vA;
+    void main(){
+      vec2 c = gl_PointCoord - vec2(0.5);
+      float d = length(c);
+      if (d > 0.5) discard;
+      float a = smoothstep(0.5, 0.0, d) * vA;
+      gl_FragColor = vec4(vec3(0.95, 0.98, 1.0), a);
+    }
+  `
+});
+const sprayPoints = new THREE.Points(sprayGeo, sprayMat);
+sprayPoints.frustumCulled = false;
+scene.add(sprayPoints);
+
+function spawnSpray(x, y, z, n, power) {
+  for (let i = 0; i < n; i++) {
+    const k = sprayCursor;
+    sprayCursor = (sprayCursor + 1) % SPRAY_MAX;
+    sprayPos[k * 3] = x + rr(-0.08, 0.08);
+    sprayPos[k * 3 + 1] = y + rr(0, 0.05);
+    sprayPos[k * 3 + 2] = z + rr(-0.08, 0.08);
+    sprayVel[k * 3] = rr(-0.7, 0.7) * power;
+    sprayVel[k * 3 + 1] = rr(0.4, 1.5) * power;
+    sprayVel[k * 3 + 2] = rr(-0.7, 0.7) * power;
+    sprayLife[k] = sprayMax[k] = rr(0.45, 0.95);
+    spraySize[k] = rr(1.2, 3.2);
+  }
+}
+
+function updateSpray(dt) {
+  for (let i = 0; i < SPRAY_MAX; i++) {
+    if (sprayLife[i] <= 0) { sprayAlpha[i] = 0; continue; }
+    sprayLife[i] -= dt;
+    const i3 = i * 3;
+    sprayVel[i3 + 1] -= 5.2 * dt;
+    sprayPos[i3] += sprayVel[i3] * dt;
+    sprayPos[i3 + 1] += sprayVel[i3 + 1] * dt;
+    sprayPos[i3 + 2] += sprayVel[i3 + 2] * dt;
+    if (sprayPos[i3 + 1] < 0.02) { sprayPos[i3 + 1] = 0.02; sprayVel[i3 + 1] *= -0.25; sprayVel[i3] *= 0.6; sprayVel[i3 + 2] *= 0.6; }
+    const lf = Math.max(0, sprayLife[i] / sprayMax[i]);
+    sprayAlpha[i] = lf * lf * 0.9;
+  }
+  sprayGeo.attributes.position.needsUpdate = true;
+  sprayGeo.attributes.aAlpha.needsUpdate = true;
+  sprayGeo.attributes.aSize.needsUpdate = true;
+}
+
+/* =========================================================================
+   9. 北极熊
+   ========================================================================= */
+function limbGeo(len, r) {
+  const g = new THREE.CapsuleGeometry(r, Math.max(0.002, len - r * 2), 6, 14);
+  g.translate(0, -len / 2, 0);
+  return g;
+}
+function boneBetween(a, b, r, mat) {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  const geo = new THREE.CapsuleGeometry(r, Math.max(0.002, len - r * 2), 6, 12);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.copy(a).add(b).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  return mesh;
+}
+
+function buildBear() {
+  const root = new THREE.Group();
+  root.rotation.order = 'YXZ';
+
+  const body = new THREE.Group();     // 会上下起伏/摆动的躯干
+  root.add(body);
+
+  /* --- 躯干 --- */
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.52, 1.02, 12, 26), M.fur);
+  torso.rotation.x = Math.PI / 2;
+  torso.position.set(0, 1.06, 0.0);
+  body.add(torso);
+
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.56, 26, 18), M.fur);
+  chest.position.set(0, 1.04, 0.42);
+  chest.scale.set(1.0, 0.98, 0.88);
+  body.add(chest);
+
+  const hump = new THREE.Mesh(new THREE.SphereGeometry(0.40, 22, 16), M.fur);
+  hump.position.set(0, 1.30, 0.46);
+  hump.scale.set(1.05, 0.86, 1.15);
+  body.add(hump);
+
+  const rump = new THREE.Mesh(new THREE.SphereGeometry(0.56, 26, 18), M.fur);
+  rump.position.set(0, 1.06, -0.52);
+  rump.scale.set(1.0, 1.0, 0.94);
+  body.add(rump);
+
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.46, 22, 16), M.furShade);
+  belly.position.set(0, 0.84, -0.02);
+  belly.scale.set(0.94, 0.72, 1.5);
+  body.add(belly);
+
+  /* --- 颈 --- */
+  const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.30, 0.30, 8, 20), M.fur);
+  neck.position.set(0, 1.30, 0.80);
+  neck.rotation.x = 1.0;
+  body.add(neck);
+
+  /* --- 头 --- */
+  const head = new THREE.Group();
+  head.position.set(0, 1.52, 1.06);
+  head.rotation.x = 0.05;
+  body.add(head);
+
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.33, 28, 20), M.fur);
+  skull.scale.set(1, 0.95, 1.06);
+  head.add(skull);
+
+  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.2, 22, 16), M.fur);
+  muzzle.scale.set(0.86, 0.74, 1.28);
+  muzzle.position.set(0, -0.085, 0.27);
+  head.add(muzzle);
+
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), M.nose);
+  nose.scale.set(1.28, 0.85, 0.92);
+  nose.position.set(0, -0.015, 0.465);
+  head.add(nose);
+
+  const jaw = new THREE.Group();
+  jaw.position.set(0, -0.145, 0.10);
+  head.add(jaw);
+  const jawMesh = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 12), M.furShade);
+  jawMesh.scale.set(0.95, 0.42, 1.55);
+  jawMesh.position.set(0, -0.01, 0.16);
+  jaw.add(jawMesh);
+  const jawTooth = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.06, 5), M.eyeShine);
+  jawTooth.position.set(0.07, 0.03, 0.26);
+  jaw.add(jawTooth);
+  const jawTooth2 = jawTooth.clone();
+  jawTooth2.position.x = -0.07;
+  jaw.add(jawTooth2);
+
+  for (const s of [1, -1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 12), M.eye);
+    eye.position.set(0.152 * s, 0.065, 0.255);
+    head.add(eye);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.015, 8, 6), M.eyeShine);
+    shine.position.set(0.163 * s, 0.083, 0.292);
+    head.add(shine);
+
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.098, 16, 12), M.fur);
+    ear.scale.set(1, 1, 0.72);
+    ear.position.set(0.205 * s, 0.245, -0.055);
+    head.add(ear);
+    const earIn = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 8), M.furShade);
+    earIn.scale.set(1, 1, 0.5);
+    earIn.position.set(0.205 * s, 0.245, 0.005);
+    head.add(earIn);
+  }
+
+  /* --- 尾巴 --- */
+  const tail = new THREE.Group();
+  tail.position.set(0, 1.18, -1.02);
+  body.add(tail);
+  const tailMesh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), M.fur);
+  tailMesh.scale.set(1, 0.85, 1.2);
+  tail.add(tailMesh);
+
+  /* --- 鞍 --- */
+  const saddle = new THREE.Group();
+  saddle.position.set(0, 1.55, -0.04);
+  body.add(saddle);
+
+  const pad = new THREE.Mesh(new THREE.SphereGeometry(0.5, 22, 14), M.robeRed);
+  pad.scale.set(1.25, 0.26, 1.35);
+  pad.position.y = 0.02;
+  saddle.add(pad);
+
+  const padTrim = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.018, 6, 30), M.gold);
+  padTrim.rotation.x = Math.PI / 2;
+  padTrim.scale.set(1.02, 1.1, 1);
+  padTrim.position.y = 0.03;
+  saddle.add(padTrim);
+
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.07, 0.6), M.leather);
+  seat.position.set(0, 0.1, -0.02);
+  saddle.add(seat);
+
+  for (const s of [1, -1]) {
+    const strap = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.5, 5), M.leather);
+    strap.position.set(0.52 * s, -0.2, 0.16);
+    strap.rotation.z = 0.06 * s;
+    saddle.add(strap);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.011, 5, 12), M.gold);
+    ring.position.set(0.55 * s, -0.44, 0.18);
+    ring.rotation.y = Math.PI / 2;
+    saddle.add(ring);
+  }
+
+  /* --- 四腿 --- */
+  const legDefs = [
+    { name: 'FL', front: true,  x:  0.335, y: 1.00, z:  0.60, offset: 0.00 },
+    { name: 'FR', front: true,  x: -0.335, y: 1.00, z:  0.60, offset: 0.50 },
+    { name: 'HL', front: false, x:  0.355, y: 1.00, z: -0.56, offset: 0.75 },
+    { name: 'HR', front: false, x: -0.355, y: 1.00, z: -0.56, offset: 0.25 }
+  ];
+
+  const legs = [];
+  for (const d of legDefs) {
+    const hip = new THREE.Group();
+    hip.position.set(d.x, d.y, d.z);
+    root.add(hip);
+
+    const upperLen = d.front ? 0.46 : 0.48;
+    const lowerLen = d.front ? 0.44 : 0.42;
+    const rUp = d.front ? 0.165 : 0.19;
+    const rLo = d.front ? 0.135 : 0.15;
+
+    const upper = new THREE.Mesh(limbGeo(upperLen, rUp), M.fur);
+    hip.add(upper);
+
+    const knee = new THREE.Group();
+    knee.position.y = -upperLen;
+    hip.add(knee);
+
+    const lower = new THREE.Mesh(limbGeo(lowerLen, rLo), M.fur);
+    knee.add(lower);
+
+    const ankle = new THREE.Group();
+    ankle.position.y = -lowerLen;
+    knee.add(ankle);
+
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 12), M.fur);
+    paw.scale.set(1.05, 0.62, 1.5);
+    paw.position.set(0, -0.06, 0.075);
+    ankle.add(paw);
+
+    for (let i = -1; i <= 1; i++) {
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.021, 0.07, 5), M.claw);
+      claw.position.set(i * 0.062, -0.1, 0.225);
+      claw.rotation.x = Math.PI * 0.62;
+      ankle.add(claw);
+    }
+
+    legs.push({
+      hip, knee, ankle, def: d,
+      baseHip: d.front ? -0.02 : 0.02,
+      baseKnee: d.front ? 0.16 : 0.22,
+      prevP: 0
+    });
+  }
+
+  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+
+  return { root, body, head, jaw, tail, legs, saddle };
+}
+
+const bear = buildBear();
+scene.add(bear.root);
+
+/* 站立姿态 —— 计算脚底偏移，使四掌刚好贴地 */
+bear.legs.forEach(l => {
+  l.hip.rotation.x = l.baseHip;
+  l.knee.rotation.x = l.baseKnee;
+  l.ankle.rotation.x = -(l.baseHip + l.baseKnee) * 0.8;
+});
+bear.root.position.set(0, 0, 0);
+bear.root.updateMatrixWorld(true);
+const bearBox = new THREE.Box3().setFromObject(bear.root);
+const FOOT_OFFSET = -bearBox.min.y;
+
+/* =========================================================================
+   10. 秦始皇
+   ========================================================================= */
+function buildEmperor() {
+  const g = new THREE.Group();
+
+  /* ---- 腿（跨骑） ---- */
+  for (const s of [1, -1]) {
+    const hipP = new THREE.Vector3(0.19 * s, 0.04, 0.03);
+    const kneeP = new THREE.Vector3(0.45 * s, -0.14, 0.26);
+    const ankleP = new THREE.Vector3(0.52 * s, -0.44, 0.18);
+    g.add(boneBetween(hipP, kneeP, 0.095, M.robe));
+    g.add(boneBetween(kneeP, ankleP, 0.072, M.robe));
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.22), M.leather);
+    boot.position.set(0.53 * s, -0.47, 0.24);
+    boot.rotation.y = 0.08 * s;
+    g.add(boot);
+  }
+
+  /* ---- 下摆 / 袍裙 ---- */
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.47, 0.56, 22, 1, true), M.robeRed);
+  skirt.position.set(0, -0.14, 0.01);
+  g.add(skirt);
+  const skirtTrim = new THREE.Mesh(new THREE.TorusGeometry(0.465, 0.016, 6, 30), M.gold);
+  skirtTrim.rotation.x = Math.PI / 2;
+  skirtTrim.position.set(0, -0.41, 0.01);
+  g.add(skirtTrim);
+
+  /* ---- 躯干 ---- */
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 0.54, 18), M.robe);
+  torso.position.set(0, 0.30, 0.0);
+  torso.rotation.x = 0.05;
+  g.add(torso);
+
+  /* 甲片 */
+  for (let i = 0; i < 4; i++) {
+    const ry = 0.15 + i * 0.085;
+    const rad = 0.272 - i * 0.013;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(rad - 0.005, rad, 0.078, 20, 1, true), M.bronze);
+    band.position.set(0, ry, 0.006);
+    band.rotation.x = 0.05;
+    g.add(band);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(rad + 0.003, 0.007, 5, 24), M.gold);
+    rim.rotation.x = Math.PI / 2 + 0.05;
+    rim.position.set(0, ry - 0.039, 0.006);
+    g.add(rim);
+  }
+
+  /* 胸前玉璧 */
+  const bi = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.017, 6, 20), M.jade);
+  bi.position.set(0, 0.49, 0.225);
+  g.add(bi);
+
+  /* 腰带 */
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.284, 0.29, 0.055, 20, 1, true), M.robeRed);
+  belt.position.set(0, 0.06, 0.004);
+  g.add(belt);
+  const beltBuckle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.03), M.gold);
+  beltBuckle.position.set(0, 0.06, 0.292);
+  g.add(beltBuckle);
+
+  /* ---- 肩 ---- */
+  for (const s of [1, -1]) {
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 12), M.bronze);
+    pad.scale.set(1.18, 0.86, 1.18);
+    pad.position.set(0.235 * s, 0.53, -0.01);
+    g.add(pad);
+    const stud = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), M.gold);
+    stud.position.set(0.352 * s, 0.555, 0.03);
+    g.add(stud);
+  }
+
+  /* ---- 手臂（握缰） ---- */
+  const handAnchors = [];
+  for (const s of [1, -1]) {
+    const sh = new THREE.Vector3(0.245 * s, 0.52, -0.01);
+    const el = new THREE.Vector3(0.325 * s, 0.30, 0.14);
+    const hd = new THREE.Vector3(0.225 * s, 0.155, 0.40);
+    g.add(boneBetween(sh, el, 0.088, M.robe));
+    g.add(boneBetween(el, hd, 0.062, M.robe));
+    // 宽袖
+    const sleeve = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.3, 12, 1, true), M.robeRed);
+    sleeve.position.copy(el).lerp(hd, 0.12);
+    sleeve.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(hd, el).normalize());
+    g.add(sleeve);
+    // 手
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), M.skin);
+    hand.scale.set(1, 0.8, 1.2);
+    hand.position.copy(hd);
+    g.add(hand);
+    const anchor = new THREE.Object3D();
+    anchor.position.copy(hd).add(new THREE.Vector3(0, -0.01, 0.03));
+    g.add(anchor);
+    handAnchors.push(anchor);
+  }
+
+  /* ---- 头 ---- */
+  const headG = new THREE.Group();
+  headG.position.set(0, 0.70, 0.015);
+  g.add(headG);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.07, 0.1, 12), M.skin);
+  neck.position.set(0, -0.055, 0);
+  headG.add(neck);
+
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.137, 24, 18), M.skin);
+  skull.scale.set(0.92, 1.08, 0.98);
+  headG.add(skull);
+
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.142, 20, 14, 0, TAU, 0, Math.PI * 0.36), M.hair);
+  hairCap.position.y = 0.015;
+  hairCap.scale.set(0.94, 1.05, 1.0);
+  headG.add(hairCap);
+
+  const bun = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), M.hair);
+  bun.position.set(0, 0.075, -0.125);
+  headG.add(bun);
+
+  for (const s of [1, -1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 8), M.eye);
+    eye.position.set(0.052 * s, 0.022, 0.118);
+    headG.add(eye);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.011, 0.014), M.hair);
+    brow.position.set(0.054 * s, 0.052, 0.116);
+    brow.rotation.z = -0.18 * s;
+    headG.add(brow);
+    const stache = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.012, 0.016), M.hair);
+    stache.position.set(0.045 * s, -0.045, 0.122);
+    stache.rotation.z = 0.22 * s;
+    headG.add(stache);
+  }
+
+  const noseM = new THREE.Mesh(new THREE.ConeGeometry(0.019, 0.055, 8), M.skin);
+  noseM.position.set(0, -0.012, 0.128);
+  noseM.rotation.x = Math.PI * 0.5;
+  headG.add(noseM);
+
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.009, 0.012), M.hair);
+  mouth.position.set(0, -0.072, 0.118);
+  headG.add(mouth);
+
+  const beard = new THREE.Group();
+  beard.position.set(0, -0.085, 0.105);
+  headG.add(beard);
+  const beardMesh = new THREE.Mesh(new THREE.ConeGeometry(0.072, 0.28, 12), M.hair);
+  beardMesh.position.set(0, -0.14, 0.012);
+  beardMesh.rotation.x = 0.14;
+  beard.add(beardMesh);
+
+  /* ---- 冕冠 ---- */
+  const crown = new THREE.Group();
+  crown.position.set(0, 0.115, 0);
+  headG.add(crown);
+
+  const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.145, 0.115, 16), M.robe);
+  crownBase.position.y = 0.05;
+  crown.add(crownBase);
+  const crownBand = new THREE.Mesh(new THREE.TorusGeometry(0.138, 0.009, 5, 22), M.gold);
+  crownBand.rotation.x = Math.PI / 2;
+  crownBand.position.y = 0.008;
+  crown.add(crownBand);
+
+  const board = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.022, 0.30), M.robe);
+  board.position.y = 0.122;
+  board.rotation.x = -0.075;
+  crown.add(board);
+  const boardRim = new THREE.Mesh(new THREE.BoxGeometry(0.455, 0.008, 0.315), M.gold);
+  boardRim.position.y = 0.109;
+  boardRim.rotation.x = -0.075;
+  crown.add(boardRim);
+  const topPlate = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.006, 0.26), M.robeRed);
+  topPlate.position.y = 0.135;
+  topPlate.rotation.x = -0.075;
+  crown.add(topPlate);
+
+  /* 十二旒 */
+  const strands = [];
+  for (const sz of [1, -1]) {
+    for (let i = 0; i < 4; i++) {
+      const pivot = new THREE.Group();
+      pivot.position.set(-0.135 + i * 0.09, 0.118, sz * 0.142);
+      crown.add(pivot);
+      const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.07, 4), M.gold);
+      wire.position.y = -0.035;
+      pivot.add(wire);
+      for (let b = 0; b < 4; b++) {
+        const bead = new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 6), b % 2 === 0 ? M.jade : M.gold);
+        bead.position.y = -0.075 - b * 0.043;
+        pivot.add(bead);
+      }
+      strands.push(pivot);
+    }
+  }
+
+  /* ---- 披风 ---- */
+  const capeGeo = new THREE.PlaneGeometry(0.6, 0.92, 6, 10);
+  capeGeo.translate(0, -0.46, 0);
+  const cape = new THREE.Mesh(capeGeo, M.cape);
+  cape.position.set(0, 0.54, -0.14);
+  cape.rotation.x = 0.22;
+  g.add(cape);
+  const capeBase = new Float32Array(capeGeo.attributes.position.array);
+
+  /* ---- 佩剑 ---- */
+  const sword = new THREE.Group();
+  sword.position.set(-0.26, 0.02, -0.02);
+  sword.rotation.set(0.25, 0, 0.42);
+  g.add(sword);
+  const scabbard = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.62, 0.028), M.leather);
+  scabbard.position.y = -0.2;
+  sword.add(scabbard);
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.02, 0.04), M.gold);
+  guard.position.y = 0.12;
+  sword.add(guard);
+  const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 8), M.leather);
+  hilt.position.y = 0.2;
+  sword.add(hilt);
+  const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), M.gold);
+  pommel.position.y = 0.275;
+  sword.add(pommel);
+
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+
+  return { group: g, headG, beard, strands, cape, capeGeo, capeBase, handAnchors };
+}
+
+const emperor = buildEmperor();
+const rider = new THREE.Group();
+rider.position.set(0, 1.60, -0.02);
+rider.add(emperor.group);
+bear.body.add(rider);
+
+/* ---- 缰绳 ---- */
+const reinMat = new THREE.MeshStandardMaterial({ color: 0x3a2418, roughness: 0.82, metalness: 0.0 });
+const reins = [];
+for (let i = 0; i < 2; i++) {
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), reinMat);
+  mesh.frustumCulled = false;
+  mesh.castShadow = true;
+  bear.root.add(mesh);
+  reins.push(mesh);
+}
+const reinTargetL = new THREE.Object3D();
+reinTargetL.position.set(0.13, -0.06, 0.30);
+bear.head.add(reinTargetL);
+const reinTargetR = new THREE.Object3D();
+reinTargetR.position.set(-0.13, -0.06, 0.30);
+bear.head.add(reinTargetR);
+
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
+
+function updateReins() {
+  const targets = [reinTargetL, reinTargetR];
+  for (let i = 0; i < 2; i++) {
+    emperor.handAnchors[i].getWorldPosition(_v1);
+    targets[i].getWorldPosition(_v2);
+    bear.root.worldToLocal(_v1);
+    bear.root.worldToLocal(_v2);
+    const d = _v1.distanceTo(_v2);
+    _v3.copy(_v1).lerp(_v2, 0.5);
+    _v3.y -= 0.07 + d * 0.075;
+    const curve = new THREE.CatmullRomCurve3([_v1.clone(), _v3.clone(), _v2.clone()]);
+    const geo = new THREE.TubeGeometry(curve, 10, 0.013, 5, false);
+    reins[i].geometry.dispose();
+    reins[i].geometry = geo;
+  }
+}
+
+/* =========================================================================
+   11. 环境反射（一次性烘一张立方图，让金属有东西可反射）
+   ========================================================================= */
+(function bakeEnvironment() {
+  try {
+    const rt = new THREE.WebGLCubeRenderTarget(128, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    const cubeCam = new THREE.CubeCamera(0.5, 1400, rt);
+    cubeCam.position.set(0, 3.2, 0);
+    scene.add(cubeCam);
+    cubeCam.update(renderer, scene);
+    scene.remove(cubeCam);
+    scene.environment = rt.texture;
+  } catch (e) {
+    /* 忽略：无环境贴图也能运行 */
+  }
+})();
+
+/* =========================================================================
+   12. 音乐（Web Audio 程序化合成）
+   ========================================================================= */
+const Music = {
+  ctx: null, master: null, conv: null, playing: false, idx: 0, loopTime: 0,
+  beat: 60 / 72, loopBeats: 32, events: [], wind: null,
+
+  init() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    const ctx = this.ctx;
+
+    this.master = ctx.createGain();
+    this.master.gain.value = 0.0001;
+
+    const dry = ctx.createGain(); dry.gain.value = 0.85;
+    const wet = ctx.createGain(); wet.gain.value = 0.4;
+
+    this.conv = ctx.createConvolver();
+    this.conv.buffer = this.makeIR(3.0, 2.6);
+
+    this.master.connect(dry); dry.connect(ctx.destination);
+    this.master.connect(this.conv); this.conv.connect(wet); wet.connect(ctx.destination);
+
+    this.buildScore();
+    this.startWind();
+  },
+
+  makeIR(duration, decay) {
+    const ctx = this.ctx;
+    const rate = ctx.sampleRate;
+    const len = Math.floor(rate * duration);
+    const buf = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      }
+    }
+    return buf;
+  },
+
+  startWind() {
+    const ctx = this.ctx;
+    const len = ctx.sampleRate * 4;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      last = last * 0.94 + w * 0.06;
+      d[i] = last * 3.2;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 0.7;
+    const g = ctx.createGain(); g.gain.value = 0.16;
+    src.connect(bp); bp.connect(g); g.connect(this.master);
+    src.start();
+    this.wind = g;
+  },
+
+  buildScore() {
+    const events = [];
+    const b = this.beat;
+
+    const phraseA = [
+      [69, 1], [72, 0.5], [74, 0.5], [72, 1], [69, 1],
+      [67, 1], [69, 0.5], [67, 0.5], [65, 1], [62, 1],
+      [65, 0.5], [67, 0.5], [69, 1], [72, 1], [69, 1],
+      [67, 1], [65, 1], [62, 2]
+    ];
+    const phraseB = [
+      [74, 1], [72, 0.5], [69, 0.5], [72, 1], [74, 1],
+      [76, 1], [74, 0.5], [72, 0.5], [69, 1], [67, 1],
+      [69, 0.5], [72, 0.5], [74, 1], [72, 1], [69, 1],
+      [67, 1], [69, 1], [65, 2]
+    ];
+
+    let t = 0;
+    const push = (arr, inst, vel) => {
+      let tt = t;
+      for (const [m, d] of arr) {
+        if (m > 0) events.push({ t: tt, midi: m, dur: d * b * 0.96, inst, vel });
+        tt += d;
+      }
+      t = tt;
+    };
+    push(phraseA, 'lead', 0.42);
+    push(phraseB, 'lead', 0.46);
+
+    const roots = [38, 38, 41, 36, 38, 43, 41, 38];
+    for (let bar = 0; bar < 8; bar++) {
+      const bt = bar * 4;
+      const r = roots[bar];
+      events.push({ t: bt, midi: r, dur: b * 1.9, inst: 'bass', vel: 0.55 });
+      events.push({ t: bt + 2, midi: r, dur: b * 1.7, inst: 'bass', vel: 0.4 });
+      events.push({ t: bt, midi: r + 12, dur: b * 0.9, inst: 'pluck', vel: 0.2 });
+      events.push({ t: bt + 1.5, midi: r + 19, dur: b * 0.8, inst: 'pluck', vel: 0.13 });
+      events.push({ t: bt + 2.5, midi: r + 24, dur: b * 0.7, inst: 'pluck', vel: 0.11 });
+      events.push({ t: bt + 3.5, midi: r + 26, dur: b * 0.5, inst: 'pluck', vel: 0.09 });
+      events.push({ t: bt, inst: 'drum', vel: 0.55 });
+      events.push({ t: bt + 2, inst: 'drum', vel: 0.34 });
+      events.push({ t: bt + 1, inst: 'wood', vel: 0.13 });
+      events.push({ t: bt + 3, inst: 'wood', vel: 0.1 });
+      if (bar % 4 === 0) events.push({ t: bt, inst: 'gong', vel: 0.34 });
+    }
+
+    events.sort((a, b2) => a.t - b2.t);
+    this.events = events;
+    this.loopBeats = t;
+  },
+
+  playEvent(when, ev) {
+    switch (ev.inst) {
+      case 'lead': this.lead(when, ev.midi, ev.dur, ev.vel); break;
+      case 'bass': this.bass(when, ev.midi, ev.dur, ev.vel); break;
+      case 'pluck': this.pluck(when, ev.midi, ev.dur, ev.vel); break;
+      case 'drum': this.drum(when, ev.vel); break;
+      case 'wood': this.wood(when, ev.vel); break;
+      case 'gong': this.gong(when, ev.vel); break;
+      default: break;
+    }
+  },
+
+  hz(midi) { return 440 * Math.pow(2, (midi - 69) / 12); },
+
+  lead(t0, midi, dur, vel) {
+    const ctx = this.ctx;
+    const f = this.hz(midi);
+    const osc = ctx.createOscillator(); osc.type = 'sawtooth'; osc.frequency.value = f;
+    const osc2 = ctx.createOscillator(); osc2.type = 'triangle'; osc2.frequency.value = f * 2.002;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2.4;
+    lp.frequency.setValueAtTime(2600, t0);
+    lp.frequency.exponentialRampToValueAtTime(900, t0 + Math.max(0.2, dur));
+
+    const g = ctx.createGain();
+    const peak = vel * 0.9;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.055);
+    g.gain.exponentialRampToValueAtTime(peak * 0.62, t0 + 0.2);
+    g.gain.setValueAtTime(peak * 0.62, t0 + Math.max(0.21, dur - 0.16));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.18);
+
+    const vib = ctx.createOscillator(); vib.frequency.value = 5.4;
+    const vibG = ctx.createGain(); vibG.gain.value = f * 0.0075;
+    vib.connect(vibG); vibG.connect(osc.frequency); vibG.connect(osc2.frequency);
+
+    const g2 = ctx.createGain(); g2.gain.value = 0.35;
+    osc.connect(lp); osc2.connect(g2); g2.connect(lp);
+    lp.connect(g); g.connect(this.master);
+
+    const stop = t0 + dur + 0.25;
+    osc.start(t0); osc2.start(t0); vib.start(t0);
+    osc.stop(stop); osc2.stop(stop); vib.stop(stop);
+  },
+
+  bass(t0, midi, dur, vel) {
+    const ctx = this.ctx;
+    const f = this.hz(midi);
+    const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = f;
+    const osc2 = ctx.createOscillator(); osc2.type = 'sawtooth'; osc2.frequency.value = f;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260; lp.Q.value = 1.2;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vel * 0.5, t0 + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.2);
+    const g2 = ctx.createGain(); g2.gain.value = 0.22;
+    osc.connect(g); osc2.connect(g2); g2.connect(lp); lp.connect(g);
+    g.connect(this.master);
+    const stop = t0 + dur + 0.25;
+    osc.start(t0); osc2.start(t0);
+    osc.stop(stop); osc2.stop(stop);
+  },
+
+  pluck(t0, midi, dur, vel) {
+    const ctx = this.ctx;
+    const f = this.hz(midi);
+    const osc = ctx.createOscillator(); osc.type = 'triangle'; osc.frequency.value = f;
+    const osc2 = ctx.createOscillator(); osc2.type = 'sine'; osc2.frequency.value = f * 2;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vel, t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(0.12, dur));
+    const g2 = ctx.createGain(); g2.gain.value = 0.3;
+    osc.connect(lp); osc2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(this.master);
+    const stop = t0 + dur + 0.1;
+    osc.start(t0); osc2.start(t0);
+    osc.stop(stop); osc2.stop(stop);
+  },
+
+  drum(t0, vel) {
+    const ctx = this.ctx;
+    const osc = ctx.createOscillator(); osc.type = 'sine';
+    osc.frequency.setValueAtTime(148, t0);
+    osc.frequency.exponentialRampToValueAtTime(46, t0 + 0.22);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vel * 0.75, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+    osc.connect(g); g.connect(this.master);
+    osc.start(t0); osc.stop(t0 + 0.45);
+  },
+
+  wood(t0, vel) {
+    const ctx = this.ctx;
+    const osc = ctx.createOscillator(); osc.type = 'square';
+    osc.frequency.value = 1180;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 6;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vel, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+    osc.connect(bp); bp.connect(g); g.connect(this.master);
+    osc.start(t0); osc.stop(t0 + 0.12);
+  },
+
+  gong(t0, vel) {
+    const ctx = this.ctx;
+    const freqs = [92, 138, 205, 291];
+    for (let i = 0; i < freqs.length; i++) {
+      const osc = ctx.createOscillator(); osc.type = 'sine';
+      osc.frequency.value = freqs[i] * (1 + (Math.random() - 0.5) * 0.01);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vel * (0.5 / (i + 1)), t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.4 - i * 0.5);
+      osc.connect(g); g.connect(this.master);
+      osc.start(t0); osc.stop(t0 + 3.6);
+    }
+  },
+
+  start() {
+    this.init();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.idx = 0;
+    this.loopTime = this.ctx.currentTime + 0.15;
+    this.playing = true;
+    this.master.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.master.gain.setValueAtTime(Math.max(0.0001, this.master.gain.value), this.ctx.currentTime);
+    this.master.gain.exponentialRampToValueAtTime(0.62, this.ctx.currentTime + 1.6);
+  },
+
+  stop() {
+    if (!this.ctx) return;
+    this.playing = false;
+    const now = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setValueAtTime(Math.max(0.0001, this.master.gain.value), now);
+    this.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+  },
+
+  toggle() { if (this.playing) this.stop(); else this.start(); return this.playing; },
+
+  update() {
+    if (!this.playing || !this.ctx || this.events.length === 0) return;
+    const now = this.ctx.currentTime;
+    const look = 0.45;
+    let guard = 0;
+    while (guard++ < 64) {
+      const ev = this.events[this.idx];
+      const when = this.loopTime + ev.t * this.beat;
+      if (when > now + look) break;
+      if (when > now - 0.05) this.playEvent(when, ev);
+      this.idx++;
+      if (this.idx >= this.events.length) {
+        this.idx = 0;
+        this.loopTime += this.loopBeats * this.beat;
+      }
+    }
+  }
+};
+
+/* =========================================================================
+   13. 输入 / 相机
+   ========================================================================= */
+const keys = { forward: false, back: false, left: false, right: false, run: false };
+const camState = { yaw: 0.42, pitch: 0.34, dist: 9.2, mode: 0 };
+const MODES = ['跟随', '环绕', '特写'];
+const camFocus = new THREE.Vector3(0, 2.2, 0);
+const camPos = new THREE.Vector3(0, 4, -10);
+let shake = 0;
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'w' || k === 'arrowup') keys.forward = true;
+  if (k === 's' || k === 'arrowdown') keys.back = true;
+  if (k === 'a' || k === 'arrowleft') keys.left = true;
+  if (k === 'd' || k === 'arrowright') keys.right = true;
+  if (k === 'shift') keys.run = true;
+  if (k === ' ') { e.preventDefault(); doRoar(); }
+  if (k === 'c') cycleCam();
+  if (k === 'm') toggleMusic();
+});
+window.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'w' || k === 'arrowup') keys.forward = false;
+  if (k === 's' || k === 'arrowdown') keys.back = false;
+  if (k === 'a' || k === 'arrowleft') keys.left = false;
+  if (k === 'd' || k === 'arrowright') keys.right = false;
+  if (k === 'shift') keys.run = false;
+});
+
+let dragging = false, lastX = 0, lastY = 0;
+canvas.addEventListener('pointerdown', e => {
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  camState.yaw -= dx * 0.006;
+  camState.pitch = clamp(camState.pitch + dy * 0.004, -0.12, 1.25);
+});
+const endDrag = e => { dragging = false; try { canvas.releasePointerCapture(e.pointerId); } catch (err) {} };
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  camState.dist = clamp(camState.dist * (1 + Math.sign(e.deltaY) * 0.09), 3.4, 30);
+}, { passive: false });
+
+/* =========================================================================
+   14. 状态
+   ========================================================================= */
+const state = {
+  heading: 0.35,
+  speed: 0,
+  cycle: 0,
+  roar: 0,
+  turnInput: 0,
+  started: false,
+  elapsed: 0
+};
+
+const toastEl = document.getElementById('toast');
+let toastTimer = 0;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  toastTimer = 1.5;
+}
+
+function cycleCam() {
+  camState.mode = (camState.mode + 1) % 3;
+  const btn = document.getElementById('btnCam');
+  if (btn) btn.textContent = '镜头 · ' + MODES[camState.mode];
+  toast('镜头 · ' + MODES[camState.mode]);
+}
+
+function toggleMusic() {
+  const on = Music.toggle();
+  const btn = document.getElementById('btnMusic');
+  if (btn) btn.textContent = '音乐 · ' + (on ? '开' : '关');
+  toast(on ? '乐起' : '乐止');
+}
+
+function doRoar() {
+  state.roar = 1.0;
+  shake = 0.55;
+  const p = new THREE.Vector3();
+  bear.head.getWorldPosition(p);
+  spawnSpray(p.x, p.y + 0.1, p.z, 16, 1.2);
+}
+
+document.getElementById('enterBtn').addEventListener('click', () => {
+  document.getElementById('intro').classList.add('gone');
+  document.getElementById('hud').classList.add('on');
+  state.started = true;
+  try { Music.start(); } catch (e) { /* 音频不可用时静默 */ }
+  const btn = document.getElementById('btnMusic');
+  if (btn) btn.textContent = '音乐 · 开';
+});
+
+document.getElementById('btns').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  if (act === 'cam') cycleCam();
+  else if (act === 'music') toggleMusic();
+  else if (act === 'roar') doRoar();
+});
+
+/* =========================================================================
+   15. 动画更新
+   ========================================================================= */
+function updateBear(dt, t) {
+  /* --- 输入 → 速度/朝向 --- */
+  const targetSpeed = keys.forward ? (keys.run ? 4.6 : 1.85) : (keys.back ? -1.1 : 0);
+  const accel = keys.forward || keys.back ? 2.4 : 3.2;
+  state.speed = damp(state.speed, targetSpeed, accel, dt);
+
+  const turnIn = (keys.left ? 1 : 0) - (keys.right ? 1 : 0);
+  state.turnInput = damp(state.turnInput, turnIn, 6, dt);
+  const speedFactor = clamp(Math.abs(state.speed) / 1.85, 0, 2.2);
+  state.heading += state.turnInput * (0.9 + speedFactor * 0.35) * dt * (state.speed < -0.05 ? -1 : 1);
+
+  /* --- 位移 --- */
+  const fwd = Math.sin(state.heading), fwdz = Math.cos(state.heading);
+  let nx = bear.root.position.x + fwd * state.speed * dt;
+  let nz = bear.root.position.z + fwdz * state.speed * dt;
+
+  const distC = Math.hypot(nx, nz);
+  if (distC > 62) {
+    const s = 62 / distC;
+    nx *= s; nz *= s;
+  }
+
+  /* --- 步态相位 --- */
+  const strideLen = 2.35;
+  const moveAmt = clamp(Math.abs(state.speed) / 1.2, 0, 1.35);
+  state.cycle = (state.cycle + (state.speed / strideLen) * dt) % 1;
+  if (state.cycle < 0) state.cycle += 1;
+
+  const gaitAmp = clamp(moveAmt, 0, 1.25) * 0.42;
+  const runBlend = clamp((Math.abs(state.speed) - 1.85) / 2.4, 0, 1);
+
+  /* --- 腿部 --- */
+  for (const leg of bear.legs) {
+    const p = (state.cycle + leg.def.offset) % 1;
+    const a = p * TAU;
+    const lift = Math.max(0, -Math.sin(a));
+    const hipA = -Math.cos(a) * gaitAmp * (leg.def.front ? 1 : 0.92);
+    const kneeA = leg.baseKnee + Math.pow(lift, 1.15) * (0.55 + runBlend * 0.5) * clamp(moveAmt, 0, 1.3);
+
+    leg.hip.rotation.x = hipA + leg.baseHip;
+    leg.knee.rotation.x = kneeA;
+    leg.ankle.rotation.x = -(hipA + leg.baseHip + kneeA) * 0.78 + 0.05;
+
+    /* 落掌扬雪 */
+    const landed = p < leg.prevP - 0.4;
+    leg.prevP = p;
+    if (landed && Math.abs(state.speed) > 0.35) {
+      leg.ankle.getWorldPosition(_v1);
+      spawnSpray(_v1.x, 0.05, _v1.z, 3, clamp(Math.abs(state.speed) * 0.35, 0.4, 1.5));
+    }
+  }
+
+  /* --- 躯干起伏 / 摆动 --- */
+  const a0 = state.cycle * TAU;
+  const bob = Math.sin(a0 * 2) * 0.035 * gaitAmp + Math.sin(t * 1.1) * 0.008;
+  bear.body.position.y = bob;
+  bear.body.rotation.z = Math.sin(a0) * 0.035 * gaitAmp - state.turnInput * 0.06;
+  bear.body.rotation.y = Math.sin(a0) * 0.028 * gaitAmp;
+  bear.body.rotation.x = Math.sin(a0 * 2 + 0.6) * 0.012 * gaitAmp;
+
+  /* --- 头 / 尾 --- */
+  const roarK = state.roar;
+  bear.head.rotation.x = 0.05 - Math.sin(a0 * 2 + 1.2) * 0.05 * gaitAmp - roarK * 0.42;
+  bear.head.rotation.y = Math.sin(a0 + 0.4) * 0.06 * gaitAmp + state.turnInput * 0.14;
+  bear.head.rotation.z = -Math.sin(a0) * 0.05 * gaitAmp;
+  bear.jaw.rotation.x = roarK * 0.5 + 0.02;
+  bear.tail.rotation.x = 0.25 + Math.sin(a0 * 2) * 0.16 * gaitAmp;
+  bear.tail.rotation.y = Math.sin(a0) * 0.3 * gaitAmp;
+
+  /* --- 骑手跟随 --- */
+  rider.rotation.x = -0.05 + Math.sin(a0 * 2 + 0.3) * 0.02 * gaitAmp;
+  rider.rotation.z = -state.turnInput * 0.12 - Math.sin(a0) * 0.03 * gaitAmp;
+  rider.rotation.y = -state.turnInput * 0.08;
+  rider.position.y = 1.60 + Math.sin(a0 * 2 + 1.0) * 0.012 * gaitAmp;
+
+  /* --- 冕旒 / 披风 / 胡须 --- */
+  for (let i = 0; i < emperor.strands.length; i++) {
+    const s = emperor.strands[i];
+    s.rotation.x = Math.sin(t * 2.3 + i * 0.7) * 0.1 + Math.sin(a0) * 0.16 * gaitAmp + 0.02;
+    s.rotation.z = Math.cos(t * 1.9 + i * 0.55) * 0.08 - state.turnInput * 0.12;
+  }
+  emperor.beard.rotation.x = Math.sin(t * 1.6) * 0.05 + Math.sin(a0 * 2) * 0.05 * gaitAmp + 0.05;
+
+  const cp = emperor.capeGeo.attributes.position;
+  const cb = emperor.capeBase;
+  for (let i = 0; i < cp.count; i++) {
+    const bx = cb[i * 3], by = cb[i * 3 + 1];
+    const k = clamp(-by / 0.92, 0, 1);
+    const w = Math.sin(t * 3.1 + bx * 7.0 + k * 5.0) * 0.055 * k
+            + Math.sin(t * 5.3 + bx * 3.0) * 0.02 * k
+            + k * k * (0.12 + clamp(Math.abs(state.speed) * 0.16, 0, 0.5));
+    cp.setZ(i, w);
+  }
+  cp.needsUpdate = true;
+  emperor.capeGeo.computeVertexNormals();
+
+  /* --- 落地 & 坡度 --- */
+  const hFront = terrainHeight(nx + fwd * 1.1, nz + fwdz * 1.1);
+  const hBack = terrainHeight(nx - fwd * 1.1, nz - fwdz * 1.1);
+  const hLeft = terrainHeight(nx + fwdz * 0.55, nz - fwd * 0.55);
+  const hRight = terrainHeight(nx - fwdz * 0.55, nz + fwd * 0.55);
+  const hMid = terrainHeight(nx, nz);
+
+  const pitch = clamp(-Math.atan2(hFront - hBack, 2.2), -0.16, 0.16);
+  const roll = clamp(Math.atan2(hLeft - hRight, 1.1) * 0.6, -0.12, 0.12);
+
+  bear.root.position.set(nx, hMid + FOOT_OFFSET, nz);
+  bear.root.rotation.y = state.heading;
+  bear.root.rotation.x = damp(bear.root.rotation.x, pitch, 8, dt);
+  bear.root.rotation.z = damp(bear.root.rotation.z, roll, 8, dt);
+
+  /* --- 熊吼衰减 --- */
+  state.roar = Math.max(0, state.roar - dt * 1.1);
+}
+
+function updateSnow(dt, t) {
+  const px = camera.position.x, pz = camera.position.z, py = camera.position.y;
+  const half = SNOW_BOX / 2;
+  for (let i = 0; i < SNOW_COUNT; i++) {
+    const i3 = i * 3;
+    snowPos[i3] += (snowVel[i3] + Math.sin(t * 0.8 + snowPhase[i]) * 0.55) * dt;
+    snowPos[i3 + 1] += snowVel[i3 + 1] * dt;
+    snowPos[i3 + 2] += (snowVel[i3 + 2] + Math.cos(t * 0.6 + snowPhase[i]) * 0.45) * dt;
+
+    if (snowPos[i3 + 1] < py - 6) snowPos[i3 + 1] = py + SNOW_H * 0.7;
+    if (snowPos[i3] < px - half) snowPos[i3] += SNOW_BOX;
+    else if (snowPos[i3] > px + half) snowPos[i3] -= SNOW_BOX;
+    if (snowPos[i3 + 2] < pz - half) snowPos[i3 + 2] += SNOW_BOX;
+    else if (snowPos[i3 + 2] > pz + half) snowPos[i3 + 2] -= SNOW_BOX;
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+}
+
+function updateCamera(dt, t) {
+  const mode = camState.mode;
+  let yaw, pitch, dist, focusY;
+
+  if (mode === 0) {
+    yaw = state.heading + Math.PI + camState.yaw;
+    pitch = camState.pitch;
+    dist = camState.dist;
+    focusY = 1.85;
+  } else if (mode === 1) {
+    yaw = camState.yaw + t * 0.16;
+    pitch = clamp(camState.pitch * 0.72 + 0.06, -0.05, 0.9);
+    dist = camState.dist * 1.18;
+    focusY = 1.7;
+  } else {
+    yaw = state.heading + 1.05 + camState.yaw;
+    pitch = clamp(camState.pitch * 0.45 + 0.05, -0.05, 0.6);
+    dist = camState.dist * 0.48;
+    focusY = 2.35;
+  }
+
+  const targetY = bear.root.position.y + focusY;
+  camFocus.x = damp(camFocus.x, bear.root.position.x, 7, dt);
+  camFocus.y = damp(camFocus.y, targetY, 7, dt);
+  camFocus.z = damp(camFocus.z, bear.root.position.z, 7, dt);
+
+  const cp = Math.cos(pitch);
+  const wantX = camFocus.x + Math.sin(yaw) * cp * dist;
+  const wantY = camFocus.y + Math.sin(pitch) * dist;
+  const wantZ = camFocus.z + Math.cos(yaw) * cp * dist;
+
+  const k = 1 - Math.pow(0.0016, dt);
+  camPos.x = lerp(camPos.x, wantX, k);
+  camPos.y = lerp(camPos.y, wantY, k);
+  camPos.z = lerp(camPos.z, wantZ, k);
+
+  const minY = terrainHeight(camPos.x, camPos.z) + 0.9;
+  if (camPos.y < minY) camPos.y = minY;
+
+  camera.position.copy(camPos);
+  if (shake > 0.001) {
+    camera.position.x += Math.sin(t * 63.0) * shake * 0.09;
+    camera.position.y += Math.sin(t * 47.0 + 1.3) * shake * 0.07;
+    shake *= Math.pow(0.02, dt);
+  }
+  camera.lookAt(camFocus);
+}
+
+/* =========================================================================
+   16. 主循环
+   ========================================================================= */
+let lastT = performance.now();
+let elapsed = 0;
+
+function frame(now) {
+  const dtRaw = (now - lastT) / 1000;
+  lastT = now;
+  const dt = clamp(dtRaw, 0.0005, 0.05);
+  elapsed += dt;
+
+  scene.updateMatrixWorld(true);
+
+  updateBear(dt, elapsed);
+  scene.updateMatrixWorld(true);
+
+  updateReins();
+  updateSnow(dt, elapsed);
+  updateSpray(dt);
+  updateCamera(dt, elapsed);
+
+  /* 太阳跟随主角，保证阴影精度 */
+  sun.position.set(
+    bear.root.position.x + SUN_DIR.x * 60,
+    bear.root.position.y + SUN_DIR.y * 60,
+    bear.root.position.z + SUN_DIR.z * 60
+  );
+  sun.target.position.copy(bear.root.position);
+  sun.target.updateMatrixWorld();
+
+  fill.position.set(
+    bear.root.position.x - 12 + Math.sin(elapsed * 0.1) * 4,
+    bear.root.position.y + 9,
+    bear.root.position.z + 16
+  );
+
+  sky.position.copy(camera.position);
+  skyMat.uniforms.uTime.value = elapsed;
+  if (window.__stars) window.__stars.uniforms.uTime.value = elapsed;
+
+  if (toastTimer > 0) {
+    toastTimer -= dt;
+    if (toastTimer <= 0) toastEl.classList.remove('show');
+  }
+
+  Music.update();
+
+  renderer.render(scene, camera);
+}
+
+renderer.setAnimationLoop(frame);
+
+window.addEventListener('resize', () => {
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h, false);
+  snowMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
+  sprayMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
+});
+
+/* 初始取景 */
+camFocus.set(0, bear.root.position.y + 1.85, 0);
+camPos.set(0, 4.2, -10);
+camera.position.copy(camPos);
+camera.lookAt(camFocus);
+</script>
+</body>
+</html>
