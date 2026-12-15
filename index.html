@@ -711,6 +711,11 @@ body.is-ready .dock { transform: translate(-50%, 0); }
 /* ------------------------------------------------------------------
  * 响应式与无障碍
  * ------------------------------------------------------------------ */
+/* 1280–1420 宽屏（常见笔记本）：左下题记抬到交互坞上方，避免与六键坞横向相撞 */
+@media (max-width: 1420px) {
+  .edition { bottom: 104px; max-width: 300px; }
+  .hints { display: none; }
+}
 @media (max-width: 1240px) {
   .hints { display: none; }
   .edition-note { display: none; }
