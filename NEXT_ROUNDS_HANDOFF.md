@@ -66,7 +66,8 @@ $node = 'C:\Users\36081\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\
 - 直连 v2：https://c418-home.github.io/qin-shihuang-polar-bear/v2.html
 - 旧 v1 保留：https://c418-home.github.io/qin-shihuang-polar-bear/game.html
 - 发布文件：`index.html`, `v2.html`, `showcase-v2.png`, `showcase-v2-boss.png`, `showcase-v2-runner.png`, `showcase-v2-maze.png`, `showcase-v2-mobile.png`, `README.md`, 以及文档（可选）。
-- 发布提交与线上验收结果：写入本文件末尾“本轮发布回执”与 `docs/v2/13-v2交付与验收记录.md`；本地没有执行任何 git commit/push。
+- **发布提交**：`d2c9e952b279998dcf361244eb5b397b9aceaae2`（`release: v2.0.0 single-file game, showcase, README and handoff`，2026-12-16 19:24 北京时间）；GitHub Pages build `built`。本地没有执行任何 git commit/push。
+- **线上验收**：GitHub API 确认远端 `index.html`/`v2.html` blob `bcb4f325fdfab61a2d938ca29d0eccf60319b9d7`、1,306,756 字节；公网根入口完整下载后 SHA-256 与本地 `dist/index.html` 一致（`46e0e81ee7f9e879…`）；`build/e2e-public.mjs` 用 Edge headless 加载公网根入口成功进入 `landing`，标题正确、1 个 WebGL Canvas、0 未捕获异常、0 console error/warning。网络从本机访问 GitHub Pages 较慢（下载约 105 秒），但内容与本地一致。截图使用 `showcase-v2.png` / `v2-shots/smoke-landing.png`（本地稳定态）；`24-public-live.png` 是转场中瞬间截图，不建议用于宣传。
 
 ## 旧资料的定位
 
