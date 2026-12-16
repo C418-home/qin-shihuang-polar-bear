@@ -1,17 +1,17 @@
 # 《始皇北巡》v2 · 接手与继续开发说明
 
 > 更新时间：2026-12-16（Asia/Shanghai）
-> **当前状态：v2.0.0 已实施、已构建、已通过本轮验收并发布到公网。仍在进行中的设计/施工线仅剩可选的后续打磨（其他名将、真人音乐、额外浏览器真机验证等），不是当前游戏可玩性的阻塞。**
+> **当前状态：v2.0.0 修订一已实施、已构建、已通过验收并发布到公网。仍在进行中的设计/施工线仅剩可选的后续打磨（其他名将、真人音乐、额外浏览器真机验证等），不是当前游戏可玩性的阻塞。**
 
 ## 30 秒恢复上下文
 
-- 工作目录：`D:\Deepseek工作区\新建文件夹 (9)`；当前产品入口 `dist/v2.html` / `dist/index.html` / `v2.html`（三者字节相同，单文件离线游戏，1,306,756 字节，SHA-256 `46e0e81ee7f9e879…`）。
+- 工作目录：`D:\Deepseek工作区\新建文件夹 (9)`；当前产品入口 `dist/v2.html` / `dist/index.html` / `v2.html`（三者字节相同，单文件离线游戏，1,312,889 字节，SHA-256 `0f7befdefc97b99023ec284251929ad6600f6452d25d5b174c36f237259383d9`）。
 - 公网仓库：`C418-home/qin-shihuang-polar-bear`（GitHub Pages，主入口为 v2 `index.html`；旧 `game.html` 仍是 v1）。
 - 用户目标原文：“按照已有方案读取内容，制作游戏并发布到网上，要求高质量，高娱乐，并优化当前画风，建模”。用户随后明确要求不换对话、继续完成整个任务和游戏，并授权直接发布；**旧文档中“等待批准进入 M0”“不得构建/发布”的闸门已被用户本轮明确授权覆盖。**
 - 本轮做法：保留 v1 与 R3 样机不动；读取 `docs/v2/03`（数值宪法）、`09`（荆轲十二招）、`11/12`（契约与任务卡）后，以独立工程 `src/v2/**` 实施可玩的 v2.0，而不是按旧 R5 39 张任务卡逐项生成形式化证据。**旧 `docs/v2/12-R5` 的任务勾选/门禁表没有逐项回填**；实际交付范围与差异见 `docs/v2/13-v2交付与验收记录.md`。
-- 当前版本已实现：v2 UI/中军帐四页、档案迁移与 44 项经济/档案单测、三层驰道/Boss 引擎 13 项单测、连续墙迷宫/八向输入 24 项单测、WebAudio 原创合成音乐、单文件打包；共 **81/81 单测通过**；桌面/移动 E2E 与真实键盘迷宫通关均通过（`build/e2e-*.mjs`，退出 0、0 异常、0 console error）。
+- 当前版本已实现：v2 UI/中军帐四页、档案迁移与 44 项经济/档案单测、三层驰道/Boss 引擎 14 项单测、连续墙迷宫/八向输入 24 项单测、WebAudio 原创合成音乐、单文件打包；共 **82/82 单测通过**；桌面/移动 E2E 与真实键盘迷宫通关均通过（`build/e2e-*.mjs`，退出 0、0 异常、0 console error）。
 - 关键文件：`src/v2/core/{economy,profile,runnerFlow,runnerEngine,intent,mapView}.js`、`src/v2/render/{stage,runnerScene,mazeScene,post}.js`、`src/v2/art/{toolkit,jingke,models-friends}.js`、`src/v2/{app.js,style.css,index.template.html,audio.js}`、`tooling/build-v2.mjs`、`test/v2/*.test.mjs`、`build/e2e-*.mjs`、`v2-shots/**`。
-- 本轮修复过的关键真实缺陷（不要再回退）：① 事件队列 `queueEvent` 中载荷 `type` 覆盖事件名，已改为 `Object.assign({atMs}, data, {type})`；② `shiftLane` 曾禁止 Boss 战换道，已移除；③ 太阳充能判定用了未更新的 `state.sunCharges`，统一用 `state.starCharges` 并在初始 state 初始化为 0；④ Boss 血量低于锁血线时未触发转场，已修；⑤ 迷宫起始相机被墙封死导致白熊遮屏，已改为抬高机位俯看并保留角色；⑥ 旧经济 `spendRetinue` 会随丁口扣减最大寿命（-3/丁口），同文测试期望已按此机制修正；⑦ 默认 `createRunResources` 强制至少保留蒙恬，测试整军再战需设 `state.generalState.mengtianUsed=true`。
+- 本轮修复过的关键真实缺陷（不要再回退）：① 事件队列 `queueEvent` 中载荷 `type` 覆盖事件名，已改为 `Object.assign({atMs}, data, {type})`；② `shiftLane` 曾禁止 Boss 战换道，已移除；③ 太阳充能判定用了未更新的 `state.sunCharges`，统一用 `state.starCharges` 并在初始 state 初始化为 0；④ Boss 血量低于锁血线时未触发转场，已修；⑤ 迷宫起始相机被墙封死导致白熊遮屏，已改为抬高机位俯看并保留角色；⑥ 旧经济 `spendRetinue` 会随丁口扣减最大寿命（-3/丁口），同文测试期望已按此机制修正；⑦ 默认 `createRunResources` 强制至少保留蒙恬，测试整军再战需设 `state.generalState.mengtianUsed=true`；⑧ 驰道障碍 builder 将字符串车道 `'left'|'mid'|'right'` 直接做 `(l - 1) * LANE_X` 得 NaN，全部模型/警示带不渲染——已统一走 `laneWorldX(lane)`，并修 `passGate` 的 `openLane`（字符串）与数字 index 比较错误；⑨ 障碍只显示到前方 8m（引擎窗口 105m+场景阈值 8m）——引擎窗口扩至 155m、场景显示 `-14m < z ≤ 155m`，并新增赤金/青玉警戒晶标+光柱；⑩ Boss 自动普攻原为定时直接扣血——现每 1.2s 生成 `AUTO_BULLET` 实体弹丸，约 0.4s 飞行后命中才 `dealBossDamage`；场景用 16 个对象池球体+光晕+尾焰渲染 `snap.entities.projectiles`；⑪ 迷宫第三人称/第一人称右向量取反（A 向右、D 向左）及第一人称摇杆转向反向——已改 `rx=-cos, rz=sin`、A/Left 增大 heading、D/Right 减小、摇杆右转减 heading；E2E 自动机同步更新。手游驰道改为上/左/右/下滑动（跳/换道/战吼），缓行/疾驰/技能/回春/过云梯收进右侧边栏。
 - 发布后如继续迭代：改 `src/v2/**` → `node tooling/build-v2.mjs` → 单测与相关 `build/e2e-*.mjs` → 用 `tooling/publish/pages-publish.mjs C418-home/qin-shihuang-polar-bear main "<message>" index.html=dist/index.html v2.html=dist/v2.html README.md=README.md ...` 发布（需本机 `gh` 登录 `C418-home`）。不要自动 git commit/push（未做本地 git）。
 
 ## 已完成并验证的内容
@@ -19,7 +19,7 @@
 | 领域 | 实现 | 证据 |
 | --- | --- | --- |
 | 首屏/中军帐/视觉 | 深蓝鎏金雪原首屏、白熊与宫灯松林、四页中军帐（总览/迷宫/帝国编成/设置与存档）、响应式 1440 与 390 | `v2-shots/smoke-landing.png`、`01-hub-dashboard.png`、`02-hub-{maze,empire,settings}.png`、`m01–m07*.png`；`e2e-flow.mjs`、`e2e-mobile.mjs`、`e2e-hub.mjs` |
-| 驰道 | 三层三车道、栈口换层 1.8s 无人伤云星、10 障碍、市场 3 选 1/重抽/购牌、九卡、七球、合纵、六技能/四将、三星金+太阳、六百米荆轲 Boss 五段十二招、锁血、破绽、整军再战 | `test/v2/runnerEngine.test.mjs` 13 项；`build/e2e-boss.mjs`、`e2e-result.mjs`；截图 `03–05、12–21` |
+| 驰道 | 三层三车道、栈口换层 1.8s 无人伤云星、10 障碍（实体模型+警戒晶标/警示带）、市场 3 选 1/重抽/购牌、九卡、七球、合纵、六技能/四将、三星金+太阳、六百米荆轲 Boss 五段十二招、锁血、破绽、整军再战；Boss 普攻可见 3D 金球 0.4s 飞行命中扣血 | `test/v2/runnerEngine.test.mjs` 14 项；`build/e2e-boss.mjs`、`e2e-result.mjs`、`e2e-bullets.mjs`、`e2e-obstacles.mjs`；截图 `03–05、12–21、26` 与 `obs-*.png` |
 | 迷宫 | 3 章 × 6 层、连续墙堪舆、25 线视野扇区、三视角、八向摇杆/键盘、星符/宝匣/金币/冰刺/裂纹/雪魈/天门；真实键盘自动通关并结算 | `test/v2/{mapView,intent}.test.mjs` 24 项；`e2e-maze.mjs` 键盘移动/长啸/一视/折叠/暂停；`e2e-maze-run.mjs` 真实 WASD 通关 34.4s，星符 1/1，永久入账 +122 星金/+120 国望（`22-maze-real-run.png`） |
 | 成长/档案 | 新档、归一化、v1 满配退款 5880 迁移、幂等防重复、原子结算、导出导入、清档二次确认、居民→管理、国望/编成/技能/将领 | `test/v2/{economy,profile}.test.mjs` 44 项；`e2e-result.mjs`、`e2e-hub.mjs` |
 | 画风/建模 | 新 runner/maze 3D 场景、连续墙与宫灯松林、荆轲程序化骨骼与动作、5 类军士模型、ACES/泛光/暗角/颗粒后期、调光避免白熊过曝 | `v2-shots/` 桌面与手机实机截图（具体见 README 嵌入式展示图） |
@@ -39,9 +39,13 @@ $node = 'C:\Users\36081\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\
 & $node build/e2e-hub.mjs
 & $node build/e2e-mobile.mjs
 & $node build/e2e-maze-run.mjs
+& $node build/e2e-maze-keys.mjs
+& $node build/e2e-mobile-runner.mjs
+& $node build/e2e-bullets.mjs
+& $node build/e2e-obstacles.mjs
 ```
 
-结果：81/81 单测通过；`e2e-flow/boss/result/maze/hub/mobile` 均退出 0、不可捕获异常 0、console error 0；`e2e-maze-run` 真实输入通关。旧 `build/debug-*.mjs`、`build/e2e-*.mjs` 保留为调试/验收工具；`build/engine-smoke.mjs` 为早期 smoke，不是正式测试。
+结果：82/82 单测通过；`e2e-flow/boss/result/maze/hub/mobile/maze-keys/mobile-runner/bullets/obstacles` 均退出 0、不可捕获异常 0、console error 0；`e2e-maze-run` 真实输入通关（34.3s）。新证据：`e2e-maze-keys` 实际按键验证 A 向 +x、D 向 -x；`e2e-mobile-runner` 实际触控验证四向滑动（上跳/左右换道/下滑战吼）与侧栏缓行/疾驰；`e2e-bullets` 逐帧记录第一枚弹丸 `t=1300ms` 生成 `z=-1.6`、`t=1692ms` `z=-10.22` 且 HP 仍 1600、`t=1700ms` 命中 HP 变 1566（400ms 飞行）；`e2e-obstacles` 截图确认实体障碍与警戒晶标可见。旧 `build/debug-*.mjs`、`build/e2e-*.mjs` 保留为调试/验收工具；`build/engine-smoke.mjs` 为早期 smoke，不是正式测试。
 
 ## 已知边界（不阻塞当前发布）
 
@@ -58,16 +62,17 @@ $node = 'C:\Users\36081\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\
 1. 人耳听感调音与移动端真实设备触摸/横竖屏回归；检查音频首次交互后的延迟。
 2. 补第 2–18 层 + 有雪魈/陷阱/裂纹层的自动通关脚本，或延长 `e2e-maze-run` 收集宝匣；做一小时试玩平衡（Boss 伤害/蓝耗/市场价值）。
 3. 若产品继续迭代：追加更多名将 Boss、更多荆轲走位/弹幕可读性优化、排行榜/每日挑战（保持纯本地优先）、可选高画质建筑细模。
-4. 如仅维护：保持三份构建副本同步，修改后重跑 81 单测与至少 flow/boss/result/maze/mobile，再发布。
+4. 如仅维护：保持三份构建副本同步，修改后重跑 82 单测与至少 flow/boss/result/maze/mobile/maze-keys/bullets/mobile-runner，再发布。
 
 ## 发布记录
 
 - 主入口：https://c418-home.github.io/qin-shihuang-polar-bear/ （v2 完整游戏，`index.html`）
 - 直连 v2：https://c418-home.github.io/qin-shihuang-polar-bear/v2.html
 - 旧 v1 保留：https://c418-home.github.io/qin-shihuang-polar-bear/game.html
-- 发布文件：`index.html`, `v2.html`, `showcase-v2.png`, `showcase-v2-boss.png`, `showcase-v2-runner.png`, `showcase-v2-maze.png`, `showcase-v2-mobile.png`, `README.md`, 以及文档（可选）。
+- 发布文件：`index.html`, `v2.html`, `showcase-v2.png`, `showcase-v2-boss.png`, `showcase-v2-runner.png`, `showcase-v2-maze.png`, `showcase-v2-mobile.png`, `showcase-v2-mobile-maze.png`, `showcase-v2-obstacles.png`, `README.md`, `NEXT_ROUNDS_HANDOFF.md`, `docs/v2/13-v2交付与验收记录.md`。
 - **发布提交**：`d2c9e952b279998dcf361244eb5b397b9aceaae2`（`release: v2.0.0 single-file game, showcase, README and handoff`，2026-12-16 19:24 北京时间）；GitHub Pages build `built`。本地没有执行任何 git commit/push。
 - **线上验收**：GitHub API 确认远端 `index.html`/`v2.html` blob `bcb4f325fdfab61a2d938ca29d0eccf60319b9d7`、1,306,756 字节；公网根入口完整下载后 SHA-256 与本地 `dist/index.html` 一致（`46e0e81ee7f9e879…`）；`build/e2e-public.mjs` 用 Edge headless 加载公网根入口成功进入 `landing`，标题正确、1 个 WebGL Canvas、0 未捕获异常、0 console error/warning。网络从本机访问 GitHub Pages 较慢（下载约 105 秒），但内容与本地一致。截图使用 `showcase-v2.png` / `v2-shots/smoke-landing.png`（本地稳定态）；`24-public-live.png` 是转场中瞬间截图，不建议用于宣传。
+- **修订一发布（2026-12-16 晚）**：提交与公网哈希在发布后回填（见 `docs/v2/13-v2交付与验收记录.md` 修订一发布回执）。
 
 ## 旧资料的定位
 
