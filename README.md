@@ -1,6 +1,6 @@
 # 始皇北巡 · 玄冰试炼 v2
 
-> **v2.0.0 修订一已实施并发布**：御白熊踏雪、三层驰道破荆轲十二招、三章十八层连续墙玄冰迷宫。单文件离线可玩，零运行时依赖、零外链请求。修订一修复驰道障碍模型不可见、新增 Boss 可视 3D 弹丸、重做手游驰道滑动手势与右侧技能栏、修正迷宫 A/D 方向。
+> **v2.0.0 修订二已实施并发布**：御白熊踏雪、三层驰道破荆轲十二招、三章十八层连续墙玄冰迷宫。单文件离线可玩，零运行时依赖、零外链请求。修订二把读招卡进一步缩小、新增右上角齿轮一键收起/展开界面（荆轲血条保留在最上方），并把读招卡限制为同一存档首次与荆轲战斗才显示。
 
 ![始皇北巡 v2 首屏](showcase-v2.png)
 
@@ -27,7 +27,7 @@
 
 | 场景 | 操作 |
 | --- | --- |
-| 驰道 | `A/D` 换道 · `W` 驰道/疾驰（切回巡航）· `S` 缓行 · `Space` 跳跃 · `F` 栈口换层 · `Q` 技能一 · `E` 技能二 · `R` 回春丹 · `P/Esc` 暂歇 |
+| 驰道 | `A/D` 换道 · `W` 驰道/疾驰（切回巡航）· `S` 缓行 · `Space` 跳跃 · `F` 栈口换层 · `Q` 技能一 · `E` 技能二 · `R` 回春丹 · `P/Esc` 暂歇 · `H` 或右上角齿轮一键收起/展开界面（只留荆轲血条与齿轮/音乐/暂停） |
 | 迷宫 | `WASD` / 方向键八向移动 · `Shift` 疾行 · `Space` 跳跃 · `R` 长啸（震裂冰墙/震退雪魈）· `V` 切换视角 · `Esc/P` 暂歇；手机左摇杆 + 右侧动作簇 |
 | 巡游 | `WASD` 行走、`Shift` 加速 · 鼠标拖拽/滚轮镜头 · `Space` 跳 · `R` 长啸 · `V` 机位 · `F` 天象 · `H` 隐藏界面 |
 
@@ -42,6 +42,8 @@
 | ![障碍建模](showcase-v2-obstacles.png) | ![手机驰道](showcase-v2-mobile.png) |
 | **玄冰迷宫·松风回廊** | **手机迷宫·摇杆与玄冰堪舆** |
 | ![迷宫](showcase-v2-maze.png) | ![手机迷宫](showcase-v2-mobile-maze.png) |
+| **收起界面·仅荆轲血量置顶（桌面）** | **收起界面·仅荆轲血量置顶（手机）** |
+| ![桌面精简 HUD](showcase-v2-hud-desktop.png) | ![手机精简 HUD](showcase-v2-hud-mobile.png) |
 
 ## 视觉与建模升级
 
@@ -61,7 +63,8 @@
 - 障碍 E2E：`build/e2e-obstacles.mjs` 巡检十类障碍；`obs-crack / obs-minecart / obs-barricade / obs-gate / obs-iceBarrier / obs-sparrow / obs-brazier` 截图复核实体模型、青玉/赤金警戒晶标与警示带可见（修前只有提示条且因坐标 NaN 完全不显示）。
 - 真实输入迷宫通关：`build/e2e-maze-run.mjs` 只用真实 `WASD` 键盘沿 BFS 路径走到星符，天门打开，穿过天门触发结算并永久入账（34.3s，1/1 星符，星金 +122；非调试传送）。修复 A/D 后自动机已改用与游戏一致的屏幕右向量 `(-cos, sin)`，重跑退出 0。
 - 移动端：`build/e2e-mobile.mjs` 在 390×844 触控模拟中，真实触控进入中军帐、启动驰道、显示右侧缓行/疾驰/焚书/同文与手势提示；迷宫摇杆按下滑动触发方向锁存并移动，无横向溢出（scrollWidth=innerWidth=390）。`build/e2e-mobile-runner.mjs` 以真实触控事件验证：上滑→起跳、左滑→lane -1、右滑→lane 0、下滑→战吼触发（_runnerRoarAt 更新）、点按侧栏缓行/疾驰→throttle 分别 slow/fast，全程 0 异常；右侧提示两行完整显示。
-- 单文件体积：**1,312,889 字节**（1.252 MiB），SHA-256 `0f7befdefc97b99023ec284251929ad6600f6452d25d5b174c36f237259383d9`；运行时无外链库/图片/音频请求。Three.js r170 内联。
+- HUD 精简 E2E：`build/e2e-hud.mjs` 验证：①首次与荆轲开战读招卡显示，`counters.bossFights=1`；②点齿轮后只保留 `#rBossHud` 与右上齿轮/音乐/暂停，桌面 Boss 血条移至 top=18、手机 top=8 且宽 330 不压住按钮，再点一次完整恢复；③模拟整军再战（retryUsed）读招卡隐藏；④同一存档重新载入后的第 2、3 次战斗读招卡均不显示（计数 2、3）；⑤手机读招卡 118×99（原 164×更长，含详述），位于血条下方不重叠；齿轮/音乐/暂停均 36×36，齿轮在音乐上方、音乐在暂停上方，无横向溢出，0 异常。
+- 单文件体积：**1,315,823 字节**（1.255 MiB），SHA-256 `9fd4e4311e4749a08acff252c15b61db6f942e40883bd90581f9d9bfd5af1133`；运行时无外链库/图片/音频请求。Three.js r170 内联。
 
 **边界与说明**
 
@@ -71,6 +74,13 @@
 - 本仓库为纯本地单机：无账号/云存档/联机/内购/广告/遥测；存档在 `localStorage`，可导出/导入 JSON 与清空（旧 v1 档案备份保留、迁移不覆盖 v1 键）。
 - 旧 v1 文件、原型与历史文档未删除；本轮以独立 `src/v2/**` 与 `tooling/build-v2.mjs` 实施。旧总说明归档于 [docs/README-v1-archive.md](docs/README-v1-archive.md)。
 - 详细交付与验收记录：[docs/v2/13-v2交付与验收记录.md](docs/v2/13-v2交付与验收记录.md)；接手说明：[NEXT_ROUNDS_HANDOFF.md](NEXT_ROUNDS_HANDOFF.md)。
+
+## v2.0.0 修订二（读招卡与 HUD 精简）
+
+- **读招卡更小**：桌面 `.boss-read` 从 236px 缩至 200px，字号/内边距/计时条/三车道格全部收紧；手机从 164px 缩至 118×99，隐藏长句说明与招式类别标签，只保留招名、反制标签、raw、倒计时与左/中/右安全道；手机上位于荆轲血条下方（top 200px）互不遮挡。
+- **一键收起 HUD**：右上角在音乐、暂停键之前新增同尺寸齿轮按钮（`#rGearBtn`，手机 36×36、桌面 38×38，位于音乐/暂停上方）；点一下给 `#runner-hud` 加 `.is-collapsed`，仅保留 `#rBossHud` 荆轲血条与右上角齿轮/音乐/暂停三键，其他 HUD 全部隐藏；再点一下恢复。收起时 Boss 血条自动移到屏幕最上方（桌面 top 18px、手机 top 8px 且避开按钮列）。桌面快捷键 `H` 也可切换。手机读招卡/侧栏/手势提示等全部属于可收起范围。
+- **读招卡仅首战显示**：`handleRunnerEvent('bossStart')` 在存档 `counters.bossFights` 累加并保存；`runnerReadCardOn = (bossFights === 1)`，`updateRunnerHud` 还要求 `!boss.retryUsed` 才显示读招卡。因此同一存档第一次与荆轲开战才显示；整军再战、下一次挑战（第 2、3 次）不再显示；清档/新档会重新从第一次开始。
+- **验证**：82/82 单测通过；`build/e2e-hud.mjs` 桌面与手机真实点击齿轮/读招卡断言全通过、0 异常；`e2e-flow/boss/result/bullets/mobile-runner/mobile` 回归均退出 0。
 
 ## 工程结构与命令
 
@@ -103,6 +113,7 @@ node build/e2e-mobile.mjs
 node build/e2e-mobile-runner.mjs
 node build/e2e-bullets.mjs
 node build/e2e-obstacles.mjs
+node build/e2e-hud.mjs
 node build/e2e-hub.mjs
 ```
 
