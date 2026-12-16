@@ -72,7 +72,7 @@ $node = 'C:\Users\36081\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\
 - 发布文件：`index.html`, `v2.html`, `showcase-v2.png`, `showcase-v2-boss.png`, `showcase-v2-runner.png`, `showcase-v2-maze.png`, `showcase-v2-mobile.png`, `showcase-v2-mobile-maze.png`, `showcase-v2-obstacles.png`, `README.md`, `NEXT_ROUNDS_HANDOFF.md`, `docs/v2/13-v2交付与验收记录.md`。
 - **发布提交**：`d2c9e952b279998dcf361244eb5b397b9aceaae2`（`release: v2.0.0 single-file game, showcase, README and handoff`，2026-12-16 19:24 北京时间）；GitHub Pages build `built`。本地没有执行任何 git commit/push。
 - **线上验收**：GitHub API 确认远端 `index.html`/`v2.html` blob `bcb4f325fdfab61a2d938ca29d0eccf60319b9d7`、1,306,756 字节；公网根入口完整下载后 SHA-256 与本地 `dist/index.html` 一致（`46e0e81ee7f9e879…`）；`build/e2e-public.mjs` 用 Edge headless 加载公网根入口成功进入 `landing`，标题正确、1 个 WebGL Canvas、0 未捕获异常、0 console error/warning。网络从本机访问 GitHub Pages 较慢（下载约 105 秒），但内容与本地一致。截图使用 `showcase-v2.png` / `v2-shots/smoke-landing.png`（本地稳定态）；`24-public-live.png` 是转场中瞬间截图，不建议用于宣传。
-- **修订一发布（2026-12-16 晚）**：提交与公网哈希在发布后回填（见 `docs/v2/13-v2交付与验收记录.md` 修订一发布回执）。
+- **修订一发布（2026-12-16 晚）**：提交 `3f7aeda262893226f99961c80566e680ee43bde6`（`release: v2.0.0 rev1 visible hazards, 3D boss bullets, mobile sidebar gestures, maze AD fix`，北京时间 19:58:34），GitHub Pages build `built`。远端 `index.html`/`v2.html` blob `433c04f820e7a99e0bd16ea1c4df2d4b3979a0a6`、1,312,889 字节；公网根入口下载 SHA-256 `0F7BEFDEFC97B99023EC284251929AD6600F6452D25D5B174C36F237259383D9` 与本地一致；`build/e2e-public.mjs` 线上加载成功（landing、1 Canvas、0 异常/0 console error）。发布 11 个文件含更新后的 README/HANDOFF/docs 与 6 张 showcase 图。
 
 ## 旧资料的定位
 
